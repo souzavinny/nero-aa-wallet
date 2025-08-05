@@ -85,7 +85,7 @@ export const WrapWagmiProvider: React.FC<WrapWagmiContextProps> = ({ children })
       {
         groupName: 'Recommended',
         wallets: [
-          ...(config?.hasWeb3AuthConfig ? [NEROWallet] : []),
+          NEROWallet, // Always show NERO wallet with backend auth
           metaMaskWallet,
           bitgetWallet,
           gateWallet,

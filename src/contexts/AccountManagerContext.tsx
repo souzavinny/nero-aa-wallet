@@ -3,6 +3,7 @@ import { useAccount } from 'wagmi'
 import { getPaymaster } from '@/helper/getPaymaster'
 import { SimpleAccount } from '@/helper/simpleAccount'
 import { useEthersSigner, useConfig } from '@/hooks'
+import { useBackendSigner } from '@/hooks/account/useBackendSigner'
 import { AccountManagerContextProps, AccountData, ProviderProps } from '@/types'
 import { generateDeterministicSalt, generateStorageKeys } from '@/utils/security'
 import { saveAccounts, loadAccounts, migrateFromLocalStorage } from '@/utils/localforage'
@@ -37,7 +38,9 @@ export const AccountManagerProvider: React.FC<ProviderProps> = ({ children }) =>
   const [hasInitialized, setHasInitialized] = useState(false)
   const [autoCreationAttempted, setAutoCreationAttempted] = useState(false)
 
-  const signer = useEthersSigner()
+  const wagmiSigner = useEthersSigner()
+  const { signer: backendSigner, isAuthenticated: isBackendAuth } = useBackendSigner()
+  const signer = backendSigner || wagmiSigner
   const { isConnected: isWalletConnected, connector } = useAccount()
 
   // Keep track of authentication state

@@ -3,7 +3,7 @@ import { getDefaultConfig } from '@rainbow-me/rainbowkit'
 import { metaMaskWallet, bitgetWallet, gateWallet } from '@rainbow-me/rainbowkit/wallets'
 import { defineChain } from 'viem'
 import { http, WagmiProvider } from 'wagmi'
-import { rainbowWeb3AuthConnector } from '@/config/rainbowWeb3authConnector'
+import { backendAuthConnector } from '@/config/backendAuthConnector'
 import { ConfigContext } from '@/contexts'
 
 interface WrapWagmiContextProps {
@@ -65,20 +65,12 @@ export const WrapWagmiProvider: React.FC<WrapWagmiContextProps> = ({ children })
     },
   })
 
-  const NEROWallet = rainbowWeb3AuthConnector({
+  const NEROWallet = backendAuthConnector({
     chain: neroChain,
     walletConfig: {
       name: walletName,
-      networkType: networkType,
       logo: walletLogo,
       walletBackground,
-      clientId,
-      uiConfig: {
-        ...uiConfig,
-        uxMode: 'redirect',
-        modalZIndex: '2147483647',
-      },
-      loginConfig,
     },
   })
 

@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useState } from 'react'
 import { ConfigContextProps, ConfigProviderProps } from '@/types'
-import { WEB3AUTH_NETWORK_TYPE } from '@web3auth/base'
 
 export const ConfigContext = createContext<ConfigContextProps | undefined>(undefined)
 
@@ -64,7 +63,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children, config
       value={{
         projectId: config.rainbowKitProjectId,
         rpcUrl,
-        networkType: networkType as WEB3AUTH_NETWORK_TYPE,
+        networkType,
         paymasterUrl,
         paymasterApi,
         walletName: config.walletName,

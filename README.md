@@ -76,9 +76,16 @@ yarn dev
 ### Environment Configuration
 Create a `.env.local` file with required environment variables:
 ```env
-VITE_WEB3AUTH_CLIENT_ID=your_web3auth_client_id (Required for social Login)
-VITE_GOOGLE_CLIENT_ID=your_google_client_id (Required for social Login)
-VITE_PAYMASTER_URL=your_paymaster_url
+# OAuth Configuration (Required for Social Login)
+VITE_GOOGLE_CLIENT_ID=your_google_oauth_client_id
+VITE_FACEBOOK_CLIENT_ID=your_facebook_app_id
+
+# Backend Service
+VITE_BACKEND_URL=http://localhost:3001
+
+# Paymaster Configuration
+VITE_TESTNET_PAYMASTER_API=your_testnet_paymaster_api_key
+VITE_MAINNET_PAYMASTER_API=your_mainnet_paymaster_api_key
 ```
 
 ## 📱 Usage

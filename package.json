@@ -41,7 +41,6 @@
     "@eth-optimism/contracts-ts": "^0.17.2",
     "@rainbow-me/rainbowkit": "^2.1.3",
     "@tanstack/react-query": "^5.50.1",
-
     "ethers": "5.7.2",
     "localforage": "^1.10.0",
     "qrcode.react": "^3.1.0",

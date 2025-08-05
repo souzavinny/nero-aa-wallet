@@ -34,6 +34,15 @@ export function useBackendSigner(): BackendSigner {
       return
     }
 
+    // Check if user can actually sign (has device share)
+    if (!backendAuthService.canSign()) {
+      console.log('⏸️ User authenticated but cannot sign yet (no device share)')
+      setIsAuthenticated(true)
+      setSigner(undefined)
+      setError('Device share not available. Please complete login flow.')
+      return
+    }
+
     setIsLoading(true)
     setError(null)
 
@@ -46,10 +55,12 @@ export function useBackendSigner(): BackendSigner {
       
       setIsAuthenticated(true)
       setSigner(wallet)
+      console.log('✅ Signer loaded successfully')
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load signer'
+      console.error('❌ Failed to load signer:', errorMessage)
       setError(errorMessage)
-      setIsAuthenticated(false)
+      setIsAuthenticated(true) // Still authenticated, just can't sign
       setSigner(undefined)
     } finally {
       setIsLoading(false)
@@ -61,28 +72,26 @@ export function useBackendSigner(): BackendSigner {
     loadSigner()
   }, [loadSigner])
 
-  // Check for OAuth callback
+  // Auto-load signer when authentication or device share state changes
   React.useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search)
-    const code = urlParams.get('code')
-    const provider = urlParams.get('provider') || 'google'
+    const interval = setInterval(() => {
+      const wasAuthenticated = isAuthenticated
+      const nowAuthenticated = backendAuthService.isAuthenticated()
+      const canSign = backendAuthService.canSign()
+      const hasSigner = !!signer
+      
+      // Only reload if state changed meaningfully
+      if (!wasAuthenticated && nowAuthenticated) {
+        console.log('🔄 User authenticated, attempting to load signer...')
+        loadSigner()
+      } else if (nowAuthenticated && !hasSigner && canSign) {
+        console.log('🔄 User can sign but no signer yet, attempting to load...')
+        loadSigner()
+      }
+    }, 5000) // Check every 5 seconds instead of every second
 
-    if (code) {
-      // Complete OAuth flow
-      backendAuthService.completeOAuth(code, provider)
-        .then((authData) => {
-          backendAuthService.saveUserInfo(authData.user)
-          // Clear URL params
-          window.history.replaceState({}, document.title, window.location.pathname)
-          // Reload signer
-          loadSigner()
-        })
-        .catch((error) => {
-          console.error('OAuth completion failed:', error)
-          setError('Authentication failed')
-        })
-    }
-  }, [loadSigner])
+    return () => clearInterval(interval)
+  }, [isAuthenticated, signer, loadSigner])
 
   return {
     signer,

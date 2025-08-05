@@ -8,6 +8,10 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 
 const commonConfig = {
   plugins: [react(), tsconfigPaths(), nodePolyfills()],
+  server: {
+    port: 3000,
+    host: true,
+  },
   css: {
     postcss: {
       plugins: [tailwindcss(), autoprefixer()],
@@ -30,6 +34,10 @@ export default defineConfig(({ mode }) => {
     // デモ・テストページ用の設定
     return {
       ...commonConfig,
+      server: {
+        port: 3000,
+        host: true,
+      },
       build: {
         outDir: 'dist/app',
         rollupOptions: {

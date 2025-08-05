@@ -19,6 +19,7 @@ import {
   WrapWagmiProvider,
 } from '@/contexts'
 import { AccountConsolidationProvider } from '@/contexts/AccountConsolidationContext'
+import { SocialLoginProvider } from '@/contexts/SocialLoginContext'
 import { useSignature, useAAtransfer, useSendUserOp, useConfig } from '@/hooks'
 import { useAccountManager } from '@/hooks/account/useAccountManager'
 import '@rainbow-me/rainbowkit/styles.css'
@@ -45,34 +46,36 @@ export const SocialWallet: React.FC<SocialWalletProps> = ({
       <WrapWagmiProvider>
         <QueryClientProvider client={queryClient}>
           <RainbowKitProvider modalSize='compact'>
-            <AccountManagerProvider>
-              <SignatureProvider>
-                <ScreenManagerProvider>
-                  <PaymasterProvider>
-                    <TokenProvider>
-                      <NFTProvider>
-                        <SendProvider>
-                          <MultiSendProvider>
-                            <ClientProvider>
-                              <AccountConsolidationProvider>
-                                <SendUserOpProvider>
-                                  <TransactionProvider>
-                                    {children}
-                                    <div style={{ position: 'relative', zIndex: zIndex }}>
-                                      <App mode={mode} />
-                                    </div>
-                                  </TransactionProvider>
-                                </SendUserOpProvider>
-                              </AccountConsolidationProvider>
-                            </ClientProvider>
-                          </MultiSendProvider>
-                        </SendProvider>
-                      </NFTProvider>
-                    </TokenProvider>
-                  </PaymasterProvider>
-                </ScreenManagerProvider>
-              </SignatureProvider>
-            </AccountManagerProvider>
+            <SocialLoginProvider>
+              <AccountManagerProvider>
+                <SignatureProvider>
+                  <ScreenManagerProvider>
+                    <PaymasterProvider>
+                      <TokenProvider>
+                        <NFTProvider>
+                          <SendProvider>
+                            <MultiSendProvider>
+                              <ClientProvider>
+                                <AccountConsolidationProvider>
+                                  <SendUserOpProvider>
+                                    <TransactionProvider>
+                                      {children}
+                                      <div style={{ position: 'relative', zIndex: zIndex }}>
+                                        <App mode={mode} />
+                                      </div>
+                                    </TransactionProvider>
+                                  </SendUserOpProvider>
+                                </AccountConsolidationProvider>
+                              </ClientProvider>
+                            </MultiSendProvider>
+                          </SendProvider>
+                        </NFTProvider>
+                      </TokenProvider>
+                    </PaymasterProvider>
+                  </ScreenManagerProvider>
+                </SignatureProvider>
+              </AccountManagerProvider>
+            </SocialLoginProvider>
           </RainbowKitProvider>
         </QueryClientProvider>
       </WrapWagmiProvider>
@@ -81,3 +84,4 @@ export const SocialWallet: React.FC<SocialWalletProps> = ({
 }
 
 export { useAAtransfer, useSignature, useSendUserOp, useConfig, useAccountManager }
+export { useSocialLoginModal } from '@/contexts/SocialLoginContext'

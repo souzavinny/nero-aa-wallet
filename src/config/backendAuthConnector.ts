@@ -2,6 +2,7 @@ import { Wallet, WalletDetailsParams } from '@rainbow-me/rainbowkit'
 import { Chain } from 'viem'
 import { createConnector } from 'wagmi'
 import { backendAuthService } from '@/services/backendAuth'
+import { triggerSocialLogin } from '@/services/socialLoginStore'
 
 interface BackendAuthConfig {
   chain: Chain
@@ -46,12 +47,17 @@ export const backendAuthConnector = ({
             }
           }
 
-          // Redirect to Google OAuth by default (modal can be added later)
-          const authUrl = backendAuthService.initiateOAuth('google')
-          window.location.href = authUrl
-          
-          // This will be completed after OAuth redirect
-          throw new Error('OAuth redirect in progress')
+          // Show social login modal
+          try {
+            const result = await triggerSocialLogin()
+            return {
+              accounts: [result.accounts[0] as `0x${string}`],
+              chainId: chain.id,
+            }
+          } catch (error) {
+            console.error('Social login failed:', error)
+            throw new Error('Authentication failed')
+          }
         },
 
         async disconnect() {

@@ -2,6 +2,7 @@ export * from './builder';
 export * from './errorHandling';
 export * from './events';
 export * from './format';
+export * from './providerSelection';
 export * from './security';
 export * from './token';
 export * from './validation';

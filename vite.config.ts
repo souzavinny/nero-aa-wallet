@@ -23,6 +23,13 @@ const commonConfig = {
   optimizeDeps: {
     exclude: ['js-big-decimal'],
   },
+  server: {
+    allowedHosts: [
+      'localhost',
+      '127.0.0.1',
+      '27017a5de300.ngrok.app'
+    ],
+  },
 }
 
 export default defineConfig(({ mode }) => {

@@ -58,6 +58,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children, config
   const { clientId, uiConfig, loginConfig } = chainConfig.web3auth
 
   const hasWeb3AuthConfig = Boolean(chainConfig.web3auth.clientId)
+  const hasNeroMPCAuthConfig = Boolean(chainConfig.neroMPCAuth?.apiBaseUrl)
 
   return (
     <ConfigContext.Provider
@@ -81,6 +82,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children, config
         clientId,
         uiConfig,
         loginConfig,
+        neroMPCAuth: chainConfig.neroMPCAuth,
         tokenDecimals,
         tokenName,
         tokenSymbol,
@@ -92,6 +94,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children, config
         chains: config.chains,
         switchToNetwork,
         hasWeb3AuthConfig,
+        hasNeroMPCAuthConfig,
       }}
     >
       {children}

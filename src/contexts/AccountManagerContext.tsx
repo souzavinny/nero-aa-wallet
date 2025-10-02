@@ -17,6 +17,7 @@ type AuthMethod =
   | 'web3auth-google'
   | 'web3auth-facebook'
   | 'web3auth-discord'
+  | 'nero-mpc-auth'
   | 'external-wallet'
   | 'unknown'
 
@@ -96,6 +97,29 @@ export const AccountManagerProvider: React.FC<ProviderProps> = ({ children }) =>
         }
       } catch (error) {
         console.warn('Could not detect Web3Auth adapter:', error)
+      }
+    }
+
+    // NERO MPC Auth detection
+    if (connector.id === 'nero-mpc-auth') {
+      try {
+        // Get user info from localStorage (stored during OAuth flow)
+        const storedUser = localStorage.getItem('nero-mpc-auth-user')
+        if (storedUser) {
+          const userInfo = JSON.parse(storedUser)
+          return {
+            method: 'nero-mpc-auth',
+            userId: userInfo.id || userInfo.email,
+            walletName: `NERO MPC (${userInfo.email || userInfo.displayName || 'Unknown'})`,
+          }
+        }
+      } catch (error) {
+        console.warn('Could not detect NERO MPC Auth user info:', error)
+      }
+      
+      return {
+        method: 'nero-mpc-auth',
+        walletName: 'NERO MPC Auth',
       }
     }
 

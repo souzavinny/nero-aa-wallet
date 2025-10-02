@@ -65,6 +65,17 @@ const config = {
           },
         },
       },
+      // NERO MPC Auth Configuration
+      neroMPCAuth: {
+        apiBaseUrl: import.meta.env.VITE_NERO_MPC_AUTH_API_URL ?? 'http://localhost:3000',
+        redirectUri: import.meta.env.VITE_NERO_MPC_AUTH_REDIRECT_URI ?? 'http://localhost:5173/oauth-callback',
+        uiConfig: {
+          appName: 'NERO',
+          theme: {
+            primary: '#768729',
+          },
+        },
+      },
     },
     {
       chain: {
@@ -118,6 +129,17 @@ const config = {
             verifier: 'NeroTest-Facebook-Maintest',
             typeOfLogin: 'facebook',
             clientId: import.meta.env.VITE_FACEBOOK_CLIENT_ID,
+          },
+        },
+      },
+      // NERO MPC Auth Configuration
+      neroMPCAuth: {
+        apiBaseUrl: import.meta.env.VITE_NERO_MPC_AUTH_API_URL ?? 'http://localhost:3000',
+        redirectUri: import.meta.env.VITE_NERO_MPC_AUTH_REDIRECT_URI ?? 'http://localhost:5173/oauth-callback',
+        uiConfig: {
+          appName: 'NERO',
+          theme: {
+            primary: '#768729',
           },
         },
       },

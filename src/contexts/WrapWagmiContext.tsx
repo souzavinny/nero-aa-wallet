@@ -4,6 +4,7 @@ import { metaMaskWallet, bitgetWallet, gateWallet } from '@rainbow-me/rainbowkit
 import { defineChain } from 'viem'
 import { http, WagmiProvider } from 'wagmi'
 import { rainbowWeb3AuthConnector } from '@/config/rainbowWeb3authConnector'
+import { neroMPCAuthConnector } from '@/config/neroMPCAuthConnector'
 import { ConfigContext } from '@/contexts'
 
 interface WrapWagmiContextProps {
@@ -38,6 +39,8 @@ export const WrapWagmiProvider: React.FC<WrapWagmiContextProps> = ({ children })
     loginConfig,
     clientId,
     walletBackground,
+    neroMPCAuth,
+    hasNeroMPCAuthConfig,
   } = config
 
   const neroChain = defineChain({
@@ -82,6 +85,24 @@ export const WrapWagmiProvider: React.FC<WrapWagmiContextProps> = ({ children })
     },
   })
 
+  // NERO MPC Auth Wallet connector
+  const NEROMPCWallet = neroMPCAuthConnector({
+    chain: neroChain,
+    walletConfig: {
+      name: `${walletName} MPC`,
+      logo: walletLogo,
+      walletBackground,
+      apiBaseUrl: neroMPCAuth?.apiBaseUrl || 'http://localhost:3000',
+      redirectUri: neroMPCAuth?.redirectUri || 'http://localhost:5173/oauth-callback',
+      uiConfig: {
+        appName: neroMPCAuth?.uiConfig?.appName || uiConfig.appName,
+        theme: {
+          primary: neroMPCAuth?.uiConfig?.theme?.primary || uiConfig.theme.primary,
+        },
+      },
+    },
+  })
+
   const wagmiConfig = getDefaultConfig({
     appName: uiConfig.appName,
     projectId,
@@ -93,6 +114,7 @@ export const WrapWagmiProvider: React.FC<WrapWagmiContextProps> = ({ children })
       {
         groupName: 'Recommended',
         wallets: [
+          ...(hasNeroMPCAuthConfig ? [NEROMPCWallet] : []),
           ...(config?.hasWeb3AuthConfig ? [NEROWallet] : []),
           metaMaskWallet,
           bitgetWallet,

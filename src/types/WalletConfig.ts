@@ -61,5 +61,15 @@ export interface WalletConfig {
         }
       }
     }
+    neroMPCAuth?: {
+      apiBaseUrl: string
+      redirectUri: string
+      uiConfig: {
+        appName: string
+        theme: {
+          primary: string
+        }
+      }
+    }
   }>
 }

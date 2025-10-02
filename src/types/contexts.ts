@@ -129,11 +129,22 @@ export interface ConfigContextProps {
       clientId: string
     }
   }
+  neroMPCAuth?: {
+    apiBaseUrl: string
+    redirectUri: string
+    uiConfig: {
+      appName: string
+      theme: {
+        primary: string
+      }
+    }
+  }
   currentNetworkIndex: number
   switchNetwork: () => void
   chains: WalletConfig['chains']
   switchToNetwork: (index: number) => void
   hasWeb3AuthConfig: boolean
+  hasNeroMPCAuthConfig: boolean
 }
 
 export interface ConfigProviderProps extends ProviderProps {

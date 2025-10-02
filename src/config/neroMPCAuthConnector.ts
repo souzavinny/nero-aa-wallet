@@ -117,12 +117,8 @@ class VirtualMPCSigner {
         // Convert Uint8Array to hex string for API
         messageStr = '0x' + Array.from(message).map(byte => byte.toString(16).padStart(2, '0')).join('')
       } else {
-        // Try ethers utility functions as fallback
-        if (ethers.toUtf8String) {
-          messageStr = ethers.toUtf8String(message)
-        } else {
-          messageStr = (ethers as any).utils.toUtf8String(message)
-        }
+        // Convert other types to string
+        messageStr = String(message)
       }
       
       console.log('VirtualMPCSigner: Signing message (type:', typeof message, ', length:', messageStr.length, ')')

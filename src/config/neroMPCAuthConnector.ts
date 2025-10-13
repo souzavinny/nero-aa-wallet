@@ -487,11 +487,14 @@ export const neroMPCAuthConnector = ({
               })
 
               if (!loginResponse.ok) {
+                const errorText = await loginResponse.text()
+                console.error('OAuth login failed:', errorText)
                 throw new Error('OAuth login failed')
               }
 
               const loginData = await loginResponse.json()
               if (!loginData.success) {
+                console.error('OAuth login API error:', loginData.error)
                 throw new Error(loginData.error?.message || 'OAuth login failed')
               }
 
@@ -503,8 +506,9 @@ export const neroMPCAuthConnector = ({
               
               console.log('Connect: Stored token length:', accessToken?.length, 'User:', user.email)
 
-              // Clean up URL
-              window.history.replaceState({}, document.title, window.location.pathname)
+              // Clean up URL parameters but keep the page
+              const cleanUrl = window.location.origin + window.location.pathname
+              window.history.replaceState({}, document.title, cleanUrl)
 
               // Create provider and signer (compatible with ethers v5/v6)
               const provider = createJsonRpcProvider(chain.rpcUrls.default.http[0])
@@ -513,6 +517,16 @@ export const neroMPCAuthConnector = ({
               console.log('Connect: Created VirtualMPCSigner with token length:', accessToken?.length)
               const address = await signer.getAddress()
 
+              console.log('✅ OAuth callback completed successfully, returning accounts:', [address])
+              
+              // Trigger RainbowKit's connection update with a slight delay
+              setTimeout(() => {
+                // Dispatch custom event to signal successful connection
+                window.dispatchEvent(new CustomEvent('walletConnected', { 
+                  detail: { address, provider: 'nero-mpc-auth' } 
+                }))
+              }, 100)
+              
               return {
                 accounts: [address as `0x${string}`],
                 chainId: targetChainId || chain.id,
@@ -567,33 +581,39 @@ export const neroMPCAuthConnector = ({
               provider = await showProviderSelectionModal(providers, walletConfig.apiBaseUrl)
               console.log('User selected OAuth provider:', provider)
               
-              // Handle email OTP flow
-              if (provider === 'email-otp') {
-                console.log('📧 Email OTP authentication completed')
+              // Handle email/phone OTP flow
+              if (provider.startsWith('{') && provider.includes('type')) {
+                // Parse the OTP authentication data
+                const authData = JSON.parse(provider)
+                console.log(`📧 ${authData.type === 'phone-otp' ? 'SMS' : 'Email'} OTP authentication completed`)
                 
-                // For email OTP, we skip the OAuth redirect since verification was already completed
-                // The user is already authenticated through email OTP verification
+                // Extract real tokens and user data from the API response
+                const { tokens, user, wallet } = authData
+                const accessToken = tokens.accessToken
                 
-                // Create a mock user object for email OTP (you may want to get actual user data from your API)
-                const mockUser = {
-                  email: 'verified@email.com', // You might want to store the actual email used
-                  walletAddress: '0x' + Array.from(crypto.getRandomValues(new Uint8Array(20)))
-                    .map(b => b.toString(16).padStart(2, '0')).join(''),
-                  provider: 'email-otp'
-                }
+                console.log('🔑 Received real access token from API:', {
+                  tokenLength: accessToken?.length,
+                  userContact: authData.contact,
+                  walletAddress: user?.walletAddress || wallet?.address,
+                  provider: authData.type
+                })
                 
-                // Create a mock access token (your API should provide this after OTP verification)
-                const mockAccessToken = 'email-otp-token-' + Date.now()
+                // Store the real authentication data
+                localStorage.setItem('nero-mpc-auth-token', accessToken)
+                localStorage.setItem('nero-mpc-auth-user', JSON.stringify(user))
+                localStorage.setItem('nero-mpc-auth-provider', authData.type)
                 
-                localStorage.setItem('nero-mpc-auth-token', mockAccessToken)
-                localStorage.setItem('nero-mpc-auth-user', JSON.stringify(mockUser))
-                localStorage.setItem('nero-mpc-auth-provider', 'email-otp')
-                
-                // Create provider and signer
+                // Create provider and signer with the real access token
                 const ethProvider = createJsonRpcProvider(chain.rpcUrls.default.http[0])
-                const signer = new VirtualMPCSigner(walletConfig.apiBaseUrl, mockAccessToken, ethProvider, chain.id, mockUser.walletAddress)
+                const signer = new VirtualMPCSigner(
+                  walletConfig.apiBaseUrl, 
+                  accessToken, 
+                  ethProvider, 
+                  chain.id, 
+                  user?.walletAddress || wallet?.address
+                )
                 globalVirtualMPCSigner = signer
-                console.log('Connect: Created VirtualMPCSigner for email OTP')
+                console.log(`✅ Created VirtualMPCSigner with real JWT token for ${authData.type}`)
                 const address = await signer.getAddress()
 
                 return {

@@ -26,29 +26,46 @@ export const showProviderSelectionModal = (providers: Provider[], apiBaseUrl: st
 
     const handleEmailOTP = async (email: string) => {
       try {
+        // Detect if input is phone number or email
+        const isPhoneNumber = /^\+?[\d\s\-\(\)]{10,}$/.test(email.trim())
+        
+        let sendEndpoint: string
+        let requestBody: any
+        
+        if (isPhoneNumber) {
+          // Use phone API
+          sendEndpoint = `${apiBaseUrl}/api/v1/auth/phone/send`
+          requestBody = { phoneNumber: email.trim() }
+        } else {
+          // Use email API
+          sendEndpoint = `${apiBaseUrl}/api/v1/auth/email/send`
+          requestBody = { email: email.trim(), type: 'otp' }
+        }
+
+        console.log(`🔄 Sending ${isPhoneNumber ? 'SMS' : 'email'} OTP to:`, email.trim())
+        
         // Send OTP request
-        const response = await fetch(`${apiBaseUrl}/api/v1/auth/email/send`, {
+        const response = await fetch(sendEndpoint, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            email,
-            type: 'otp'
-          }),
+          body: JSON.stringify(requestBody),
         })
 
         if (!response.ok) {
-          throw new Error('Failed to send OTP')
+          throw new Error(`Failed to send ${isPhoneNumber ? 'SMS' : 'email'} OTP`)
         }
 
         const data = await response.json()
         if (!data.success) {
-          throw new Error(data.error?.message || 'Failed to send OTP')
+          throw new Error(data.error?.message || `Failed to send ${isPhoneNumber ? 'SMS' : 'email'} OTP`)
         }
 
+        console.log(`✅ ${isPhoneNumber ? 'SMS' : 'Email'} OTP sent successfully`)
+        
         // Show OTP verification modal
-        showOTPVerificationModal(email, apiBaseUrl, resolve, reject, cleanup)
+        showOTPVerificationModal(email, apiBaseUrl, isPhoneNumber, resolve, reject, cleanup)
       } catch (error) {
         console.error('Error sending OTP:', error)
         // Could show error message to user here
@@ -81,8 +98,9 @@ export const showProviderSelectionModal = (providers: Provider[], apiBaseUrl: st
  * Shows OTP verification modal
  */
 const showOTPVerificationModal = (
-  email: string, 
+  contact: string, 
   apiBaseUrl: string,
+  isPhoneNumber: boolean,
   resolve: (value: string) => void, 
   reject: (reason?: any) => void,
   cleanup: () => void
@@ -95,30 +113,50 @@ const showOTPVerificationModal = (
 
   const handleVerifyOTP = async (code: string) => {
     try {
-      const response = await fetch(`${apiBaseUrl}/api/v1/auth/email/verify`, {
+      let verifyEndpoint: string
+      let requestBody: any
+      
+      if (isPhoneNumber) {
+        // Use phone verify API
+        verifyEndpoint = `${apiBaseUrl}/api/v1/auth/phone/verify`
+        requestBody = { phoneNumber: contact, code }
+      } else {
+        // Use email verify API
+        verifyEndpoint = `${apiBaseUrl}/api/v1/auth/email/verify`
+        requestBody = { email: contact, code }
+      }
+
+      console.log(`🔄 Verifying ${isPhoneNumber ? 'SMS' : 'email'} OTP for:`, contact)
+      
+      const response = await fetch(verifyEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          email,
-          code
-        }),
+        body: JSON.stringify(requestBody),
       })
 
       if (!response.ok) {
-        throw new Error('Failed to verify OTP')
+        throw new Error(`Failed to verify ${isPhoneNumber ? 'SMS' : 'email'} OTP`)
       }
 
       const data = await response.json()
       if (!data.success) {
-        throw new Error(data.error?.message || 'Failed to verify OTP')
+        throw new Error(data.error?.message || `Failed to verify ${isPhoneNumber ? 'SMS' : 'email'} OTP`)
       }
 
-      // Clean up and resolve with email OTP success
-      otpCleanup()
+      console.log(`✅ ${isPhoneNumber ? 'SMS' : 'Email'} OTP verified successfully`)
+      
+      // Clean up and resolve with the actual auth data from the API
+      otpCleanup() 
       cleanup()
-      resolve('email-otp')
+      resolve(JSON.stringify({
+        type: isPhoneNumber ? 'phone-otp' : 'email-otp',
+        tokens: data.data.tokens,
+        user: data.data.user,
+        wallet: data.data.wallet,
+        contact: contact
+      }))
     } catch (error) {
       console.error('Error verifying OTP:', error)
       // Could show error message to user here
@@ -127,25 +165,39 @@ const showOTPVerificationModal = (
 
   const handleResendOTP = async () => {
     try {
-      const response = await fetch(`${apiBaseUrl}/api/v1/auth/email/send`, {
+      let sendEndpoint: string
+      let requestBody: any
+      
+      if (isPhoneNumber) {
+        // Use phone API
+        sendEndpoint = `${apiBaseUrl}/api/v1/auth/phone/send`
+        requestBody = { phoneNumber: contact }
+      } else {
+        // Use email API
+        sendEndpoint = `${apiBaseUrl}/api/v1/auth/email/send`
+        requestBody = { email: contact, type: 'otp' }
+      }
+
+      console.log(`🔄 Resending ${isPhoneNumber ? 'SMS' : 'email'} OTP to:`, contact)
+      
+      const response = await fetch(sendEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          email,
-          type: 'otp'
-        }),
+        body: JSON.stringify(requestBody),
       })
 
       if (!response.ok) {
-        throw new Error('Failed to resend OTP')
+        throw new Error(`Failed to resend ${isPhoneNumber ? 'SMS' : 'email'} OTP`)
       }
 
       const data = await response.json()
       if (!data.success) {
-        throw new Error(data.error?.message || 'Failed to resend OTP')
-      } 
+        throw new Error(data.error?.message || `Failed to resend ${isPhoneNumber ? 'SMS' : 'email'} OTP`)
+      }
+
+      console.log(`✅ ${isPhoneNumber ? 'SMS' : 'Email'} OTP resent successfully`)
     } catch (error) {
       console.error('Error resending OTP:', error)
     }
@@ -171,7 +223,7 @@ const showOTPVerificationModal = (
 
   otpRoot.render(
     <OTPVerificationModal
-      email={email}
+      email={contact}
       onVerifyOTP={handleVerifyOTP}
       onResendOTP={handleResendOTP}
       onBack={handleBack}
